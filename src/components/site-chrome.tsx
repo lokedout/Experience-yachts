@@ -23,7 +23,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link href="/dashboard" className="rounded-full border border-line px-4 py-1.5 text-sm">
+        <Link href="/dashboard" className="hidden rounded-full border border-line px-4 py-1.5 text-sm sm:inline-flex">
           Account
         </Link>
       </div>

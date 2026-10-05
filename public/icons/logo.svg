@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b3d6b"/>
+  <!-- sails -->
+  <path d="M262 112 L262 318 L380 318 Z" fill="#ffffff"/>
+  <path d="M246 150 L246 318 L150 318 Z" fill="#efe7d6"/>
+  <!-- hull -->
+  <path d="M128 336 H392 L360 378 H160 Z" fill="#ffffff"/>
+  <!-- water -->
+  <path d="M112 404 q24 -16 48 0 t48 0 t48 0 t48 0 t48 0 t48 0" fill="none" stroke="#6fb3ff" stroke-width="14" stroke-linecap="round"/>
+</svg>

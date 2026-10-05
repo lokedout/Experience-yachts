@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // /wholesale is intentionally not listed here; naming it would advertise it.
-      disallow: ["/dashboard", "/api", "/login", "/booking"],
+      disallow: ["/dashboard", "/api", "/login", "/booking", "/offline"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };

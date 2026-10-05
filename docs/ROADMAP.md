@@ -28,6 +28,9 @@ Tracks the platform spec against what's in this repo.
   wholesale access, boat pricing + top-boat pinning, signups/roles, all
   discount codes).
 - **Hidden wholesale page** for granted brokers.
+- **Installable app (PWA)**: manifest and icons, service worker (cached
+  pages offline, `/offline` fallback, signed-in areas never cached), phone
+  bottom tab bar, "Get the app" banner. Launch steps: `docs/LAUNCH.md`.
 
 ## Next up
 
@@ -52,7 +55,8 @@ Tracks the platform spec against what's in this repo.
    write destination/restaurant copy and coordinates, seed FAQ from the
    current site.
 
-Later: automated daily blog (parked per spec).
+Later: automated daily blog (parked per spec); App Store / Google Play
+builds via Capacitor with push notifications (see `docs/LAUNCH.md`).
 
 ## Open questions for Josh
 

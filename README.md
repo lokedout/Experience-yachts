@@ -5,6 +5,10 @@ site, direct booking with Stripe, and role-based dashboards for customers,
 owners, brokers and admin. Built with Next.js (App Router) on the existing
 Supabase backend.
 
+It's also an installable app (PWA) on iPhone, Android and desktop; see
+[`docs/LAUNCH.md`](docs/LAUNCH.md) for putting the website online and
+getting the app on phones.
+
 Spec: "Experience Yachts — Full Platform Spec (for Claude Code)" (Claude Doc).
 Status and open questions: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -53,6 +57,8 @@ src/lib/domain/      Pure business rules (integer cents) + tests:
 src/lib/booking.ts   Server-side repricing + pending booking creation
 src/lib/auth.ts      Session + role lookup, requireRole()
 src/proxy.ts         Session refresh, /dashboard gate, ?ref= broker cookie
+src/components/app-shell.tsx  Phone tab bar, install banner, service worker
+public/sw.js         Service worker (offline pages, asset cache)
 src/app/             Pages (public site, dashboards, wholesale, API routes)
 supabase/migrations  Schema + RLS
 ```
