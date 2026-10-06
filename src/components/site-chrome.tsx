@@ -9,7 +9,7 @@ const NAV = [
   { href: "/experiences#destinations", label: "Destinations" },
   { href: "/catering", label: "Catering" },
   { href: "/cars", label: "Car rentals" },
-  { href: "/faq", label: "Q&A" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 export function SiteHeader() {
@@ -101,7 +101,7 @@ const FOOTER_COLUMNS = [
     links: [
       { href: "/catering", label: "Catering & drinks" },
       { href: "/cars", label: "Luxury car rentals" },
-      { href: "/faq", label: "Questions & answers" },
+      { href: "/faq", label: "FAQ" },
       { href: "/contact", label: "Contact us" },
     ],
   },

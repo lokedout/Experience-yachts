@@ -37,9 +37,9 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
           </div>
           <div className="rounded-2xl border border-line p-6">
             <h2 className="font-display text-xl font-semibold">Common questions</h2>
-            <p className="mt-2 text-muted">Deposits, cancellations, what to bring and more.</p>
+            <p className="mt-2 text-muted">Booking, deposits, gratuity, extras and more.</p>
             <Link href="/faq" className="mt-4 inline-block font-medium text-ocean hover:underline">
-              Read the Q&amp;A →
+              Read the FAQ →
             </Link>
           </div>
         </aside>

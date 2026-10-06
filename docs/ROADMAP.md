@@ -18,7 +18,11 @@ Tracks the platform spec against what's in this repo.
   Product/Offer, FAQPage), sitemap and robots: landing (top boats + fleet
   preview + search), fleet (search, length/price/location filters), boat page
   (photos, dock map, nearby places with distance, availability, booking),
-  experiences & destinations (all six sections), Q&A, catering, car rentals.
+  experiences & destinations (all six sections), FAQ, catering, car rentals.
+- **FAQ page** (`/faq`): highlighted "Top questions" (adapted from the
+  YachtLife FAQ, answers written for this site) plus questions grouped by
+  topic. Uses published `faq_entries` once any exist (with `category` and
+  `featured`), otherwise the launch FAQ in `src/content/faq.ts`.
 - **Direct booking**: server reprices from the DB, checks the calendar,
   records broker split, Stripe Checkout for the deposit, webhook marks it paid.
 - **Dashboards**: customer (upcoming/past bookings, saved boats, per-boat
@@ -61,8 +65,8 @@ Tracks the platform spec against what's in this repo.
 9. Favorite button, referral code generation per boat, inquiry forms for
    multi-day and chef dining.
 10. **Data**: reconcile with the live `yachts` table (72 migrated, 76 live),
-   write destination/restaurant copy and coordinates, seed FAQ from the
-   current site.
+   write destination/restaurant copy and coordinates, and fold any questions
+   from the current site's FAQ into the launch FAQ.
 
 Later: automated daily blog (parked per spec); App Store / Google Play
 builds via Capacitor with push notifications (see `docs/LAUNCH.md`).
@@ -72,7 +76,12 @@ builds via Capacitor with push notifications (see `docs/LAUNCH.md`).
 | Topic | Question | Current assumption in code |
 | --- | --- | --- |
 | Markup broker | Does a markup-on-owner-rate broker book through the platform at all? | Supported; payout = charged price − owner rate |
-| Balance | When is the remaining balance due? | Stored as `balance_due`; no collection yet |
+| Balance | When is the remaining balance due? (YachtLife collects it 7 days before day charters and 30 days before multi-day trips.) | Stored as `balance_due`; no collection yet. FAQ says the charter agreement sets the due date |
+| Cancellations | Cancellation and refund terms | FAQ says the charter agreement sets them |
+| Weather | What happens if weather cancels a charter? | Not covered on the FAQ |
+| Inclusions | Is a captain/crew included on every boat? Fuel, water, insurance? | FAQ points to each boat's Amenities; landing page says "Captain & crew included", which needs confirming |
+| Own food & drink | Can guests bring their own food and alcohol? | Not covered on the FAQ |
+| Card fee | Charge a card fee (YachtLife adds 3%)? | No card fee; FAQ says checkout shows every charge |
 | Gratuity included | How are gratuity-included boats charged? | No gratuity line added for those boats |
 | Discount codes | Percent, flat, or either? | Either (`kind`) |
 | Broker codes | Can broker codes push price below their wholesale rate? | Not enforced yet |
