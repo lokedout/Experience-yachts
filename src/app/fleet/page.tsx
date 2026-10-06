@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/site-chrome";
+import Link from "next/link";
+import { Container, EmptyState, PageHeader, SampleDataNotice } from "@/components/site-chrome";
 import { YachtGrid } from "@/components/yacht-card";
-import { listLocations, listYachts } from "@/lib/data/yachts";
+import { listLocations, listYachts, usingSampleData } from "@/lib/data/yachts";
 import { dollars } from "@/lib/domain/money";
 
 export const metadata: Metadata = {
   title: "Yacht Fleet",
-  description: "Browse every yacht available to charter in Miami — filter by length, price and location.",
+  description: "Browse every yacht available to charter in Miami — filter by length, price, guests and location.",
   alternates: { canonical: "/fleet" },
 };
 
@@ -20,42 +21,83 @@ function str(value: string | string[] | undefined): string | undefined {
   return s || undefined;
 }
 
+const field = "mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm";
+const label = "block text-xs font-semibold uppercase tracking-wider text-muted";
+
 export default async function FleetPage({ searchParams }: PageProps<"/fleet">) {
   const sp = await searchParams;
+  const maxPriceDollars = num(sp.maxPrice);
   const filters = {
     q: str(sp.q),
     location: str(sp.location),
     minLength: num(sp.minLength),
     maxLength: num(sp.maxLength),
-    maxPrice: num(sp.maxPrice) ? dollars(num(sp.maxPrice)!) : undefined,
+    minGuests: num(sp.guests),
+    maxPrice: maxPriceDollars ? dollars(maxPriceDollars) : undefined,
   };
   const [yachts, locations] = await Promise.all([listYachts(filters), listLocations()]);
+  const filtered = Object.values(filters).some((v) => v !== undefined);
 
   return (
     <>
-      <PageHeader title="The fleet" intro="Every boat we charter, in one place." />
-      <div className="mx-auto max-w-6xl px-4">
-        <form className="mb-8 grid gap-3 sm:grid-cols-5" role="search">
-          <input name="q" defaultValue={filters.q} placeholder="Search" aria-label="Search"
-            className="rounded-lg border border-line bg-background px-3 py-2 sm:col-span-2" />
-          <select name="location" defaultValue={filters.location ?? ""} aria-label="Location"
-            className="rounded-lg border border-line bg-background px-3 py-2">
-            <option value="">Any location</option>
-            {locations.map((l) => (
-              <option key={l}>{l}</option>
-            ))}
-          </select>
-          <input name="minLength" type="number" min={0} defaultValue={filters.minLength} placeholder="Min length (ft)"
-            aria-label="Minimum length in feet" className="rounded-lg border border-line bg-background px-3 py-2" />
-          <input name="maxPrice" type="number" min={0} defaultValue={sp.maxPrice as string | undefined}
-            placeholder="Max price ($)" aria-label="Maximum price in dollars"
-            className="rounded-lg border border-line bg-background px-3 py-2" />
-          <button className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink sm:col-span-5 sm:justify-self-start">
-            Filter
-          </button>
-        </form>
-        {yachts.length ? <YachtGrid yachts={yachts} /> : <EmptyState>No boats match those filters.</EmptyState>}
-      </div>
+      <PageHeader
+        eyebrow="The fleet"
+        title="Every boat, one place"
+        intro="Captain and crew included on every charter. Filter by where you want to board, how many are coming and your budget."
+      />
+      <Container className="py-12">
+        <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
+          <aside>
+            <form className="space-y-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24" role="search" aria-label="Filter boats">
+              <label className="block">
+                <span className={label}>Search</span>
+                <input name="q" defaultValue={filters.q} placeholder="Boat name" className={field} />
+              </label>
+              <label className="block">
+                <span className={label}>Location</span>
+                <select name="location" defaultValue={filters.location ?? ""} className={field}>
+                  <option value="">Anywhere in Miami</option>
+                  {locations.map((l) => (
+                    <option key={l}>{l}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className={label}>Guests</span>
+                <input name="guests" type="number" min={1} defaultValue={filters.minGuests} placeholder="Any" className={field} />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className={label}>Min ft</span>
+                  <input name="minLength" type="number" min={0} defaultValue={filters.minLength} placeholder="Any" className={field} />
+                </label>
+                <label className="block">
+                  <span className={label}>Max ft</span>
+                  <input name="maxLength" type="number" min={0} defaultValue={filters.maxLength} placeholder="Any" className={field} />
+                </label>
+              </div>
+              <label className="block">
+                <span className={label}>Max price ($)</span>
+                <input name="maxPrice" type="number" min={0} defaultValue={maxPriceDollars} placeholder="Any" className={field} />
+              </label>
+              <button className="w-full rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink">Show boats</button>
+              {filtered && (
+                <Link href="/fleet" className="block text-center text-sm text-muted underline">
+                  Clear filters
+                </Link>
+              )}
+            </form>
+          </aside>
+          <div>
+            {usingSampleData && <SampleDataNotice />}
+            <p className="mb-5 text-sm text-muted">
+              {yachts.length} {yachts.length === 1 ? "boat" : "boats"}
+              {filtered ? " match your filters" : ""}
+            </p>
+            {yachts.length ? <YachtGrid yachts={yachts} narrow /> : <EmptyState>No boats match those filters.</EmptyState>}
+          </div>
+        </div>
+      </Container>
     </>
   );
 }

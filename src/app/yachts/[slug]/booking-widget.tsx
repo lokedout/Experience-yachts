@@ -34,9 +34,9 @@ export function BookingWidget({ slug, charterPrice, gratuityIncluded, addOns, un
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <form action={action} className="space-y-4 rounded-xl border border-line p-5">
+    <form action={action} className="space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-sm">
       <input type="hidden" name="slug" value={slug} />
-      <h2 className="text-lg font-semibold">Book this boat</h2>
+      <h2 className="font-display text-2xl font-semibold">Book this boat</h2>
 
       <label className="block text-sm">
         Date

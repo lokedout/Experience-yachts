@@ -1,4 +1,5 @@
 import "server-only";
+import { DEMO_PLACES, DEMO_YACHTS } from "@/content/demo-yachts";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,10 +28,27 @@ export interface FleetFilters {
   minLength?: number;
   maxLength?: number;
   maxPrice?: number; // cents
+  minGuests?: number;
+}
+
+/** True when pages are showing sample boats because Supabase isn't connected. */
+export const usingSampleData = !isSupabaseConfigured;
+
+function filterDemo(filters: FleetFilters): PublicYacht[] {
+  const q = filters.q?.toLowerCase();
+  return DEMO_YACHTS.filter(
+    (y) =>
+      (!q || y.name.toLowerCase().includes(q)) &&
+      (!filters.location || y.location === filters.location) &&
+      (!filters.minLength || (y.length_ft ?? 0) >= filters.minLength) &&
+      (!filters.maxLength || (y.length_ft ?? 0) <= filters.maxLength) &&
+      (!filters.maxPrice || (y.charter_price ?? 0) <= filters.maxPrice) &&
+      (!filters.minGuests || (y.capacity ?? 0) >= filters.minGuests),
+  ).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function listYachts(filters: FleetFilters = {}, limit?: number): Promise<PublicYacht[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return filterDemo(filters).slice(0, limit);
   const supabase = await createClient();
   let query = supabase.from("yachts_public").select("*").order("name");
   if (filters.q) query = query.ilike("name", `%${filters.q.replace(/[%_,()]/g, "")}%`);
@@ -38,6 +56,7 @@ export async function listYachts(filters: FleetFilters = {}, limit?: number): Pr
   if (filters.minLength) query = query.gte("length_ft", filters.minLength);
   if (filters.maxLength) query = query.lte("length_ft", filters.maxLength);
   if (filters.maxPrice) query = query.lte("charter_price", filters.maxPrice);
+  if (filters.minGuests) query = query.gte("capacity", filters.minGuests);
   if (limit) query = query.limit(limit);
   const { data, error } = await query;
   if (error) throw error;
@@ -45,7 +64,9 @@ export async function listYachts(filters: FleetFilters = {}, limit?: number): Pr
 }
 
 export async function listFeaturedYachts(): Promise<PublicYacht[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    return DEMO_YACHTS.filter((y) => y.is_featured).sort((a, b) => a.featured_rank! - b.featured_rank!);
+  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("yachts_public")
@@ -57,14 +78,14 @@ export async function listFeaturedYachts(): Promise<PublicYacht[]> {
 }
 
 export async function listLocations(): Promise<string[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return [...new Set(DEMO_YACHTS.map((y) => y.location!))].sort();
   const supabase = await createClient();
   const { data } = await supabase.from("yachts_public").select("location");
   return [...new Set((data ?? []).map((r) => r.location).filter(Boolean) as string[])].sort();
 }
 
 export async function getYachtBySlug(slug: string): Promise<PublicYacht | null> {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) return DEMO_YACHTS.find((y) => y.slug === slug) ?? null;
   const supabase = await createClient();
   const { data } = await supabase.from("yachts_public").select("*").eq("slug", slug).maybeSingle();
   return (data as PublicYacht | null) ?? null;
@@ -99,7 +120,7 @@ export interface Place {
 }
 
 export async function listPlaces(): Promise<Place[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return DEMO_PLACES;
   const supabase = await createClient();
   const { data } = await supabase
     .from("destinations")

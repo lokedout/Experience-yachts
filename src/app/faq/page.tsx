@@ -37,8 +37,8 @@ export default async function FaqPage() {
           }}
         />
       )}
-      <PageHeader title="Questions & answers" />
-      <div className="mx-auto max-w-3xl px-4">
+      <PageHeader eyebrow="Q&A" variant={2} title="Questions & answers" intro="Everything people ask before they charter." />
+      <div className="mx-auto max-w-3xl px-4 py-12">
         {faq.length ? (
           <div className="divide-y divide-line">
             {faq.map((f) => (

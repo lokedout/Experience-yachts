@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <PageHeader title="Sign in" intro="Customers, owners and brokers all sign in here." />
-      <div className="mx-auto max-w-sm px-4">
+      <div className="mx-auto max-w-sm px-4 py-12">
         <LoginForm next={typeof next === "string" ? next : "/dashboard"} />
       </div>
     </>

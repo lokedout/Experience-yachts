@@ -26,7 +26,7 @@ export default async function WholesalePage() {
         title="Wholesale rates"
         intro="Flat rate per boat. No tax or gratuity added. List these at any price above the wholesale rate."
       />
-      <div className="mx-auto max-w-6xl overflow-x-auto px-4">
+      <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-12 sm:px-6">
         {!boats?.length ? (
           <EmptyState>No boats have a wholesale rate yet.</EmptyState>
         ) : (

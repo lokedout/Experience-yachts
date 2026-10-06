@@ -7,12 +7,14 @@ import { BookingError, createPendingBooking } from "@/lib/booking";
 import { REFERRAL_COOKIE } from "@/lib/referral";
 import { stripe } from "@/lib/payments/stripe";
 import { SITE_URL } from "@/lib/site";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export interface BookState {
   error?: string;
 }
 
 export async function startBooking(_prev: BookState, form: FormData): Promise<BookState> {
+  if (!isSupabaseConfigured) return { error: "This is a sample boat — booking opens once the site is connected." };
   const slug = String(form.get("slug") ?? "");
   const addOns: Record<string, number> = {};
   for (const [key, value] of form.entries()) {

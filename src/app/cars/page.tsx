@@ -19,11 +19,11 @@ export default async function CarsPage() {
   }
   return (
     <>
-      <PageHeader title="Luxury car rentals" intro="Arrive at the dock in style. Message us to reserve." />
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PageHeader eyebrow="Car rentals" variant={1} title="Luxury car rentals" intro="Arrive at the dock in style. Message us to reserve." />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {cars.length === 0 && <EmptyState>Cars are added from the admin dashboard.</EmptyState>}
         {cars.map((c) => (
-          <article key={c.id} className="overflow-hidden rounded-xl border border-line">
+          <article key={c.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="aspect-[4/3] bg-sand">
               {c.photos[0] && (
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded photos

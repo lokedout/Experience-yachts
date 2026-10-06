@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUnavailability, getYachtBySlug, listPlaces } from "@/lib/data/yachts";
+import { SeaScene } from "@/components/art";
+import { Container, SampleDataNotice } from "@/components/site-chrome";
+import { artVariant, YachtImage } from "@/components/yacht-card";
+import { getUnavailability, getYachtBySlug, listPlaces, usingSampleData } from "@/lib/data/yachts";
 import { LAUNCH_ADD_ONS } from "@/lib/domain/addons";
 import { nearest } from "@/lib/domain/geo";
 import { formatUsd } from "@/lib/domain/money";
@@ -20,6 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/yachts/[slug]">):
     description,
     alternates: { canonical: `/yachts/${slug}` },
     openGraph: { title: yacht.name, description, images: yacht.photos.slice(0, 1) },
+    ...(usingSampleData && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -51,7 +55,7 @@ export default async function YachtPage({ params }: PageProps<"/yachts/[slug]">)
   const booked = bookedDates(unavailable);
 
   return (
-    <article className="mx-auto max-w-6xl px-4 pt-8">
+    <article>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -75,52 +79,84 @@ export default async function YachtPage({ params }: PageProps<"/yachts/[slug]">)
           }),
         }}
       />
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/fleet">Fleet</Link> / <span>{yacht.name}</span>
-      </nav>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{yacht.name}</h1>
-      <p className="mt-1 text-muted">
-        {[yacht.length_ft && `${yacht.length_ft} ft`, yacht.capacity && `Up to ${yacht.capacity} guests`, yacht.location]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_380px]">
-        <div className="min-w-0 space-y-10">
-          {yacht.photos.length > 0 && (
-            <div className="grid grid-cols-2 gap-2">
-              {yacht.photos.slice(0, 5).map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- photo hosts vary
-                <img key={src} src={src} alt={`${yacht.name} photo ${i + 1}`} loading={i ? "lazy" : "eager"}
-                  className={`w-full rounded-lg object-cover ${i === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[4/3]"}`} />
-              ))}
+      <Container className="pt-6">
+        {usingSampleData && <SampleDataNotice />}
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <Link href="/fleet" className="hover:underline">Fleet</Link> <span aria-hidden="true">/</span> <span>{yacht.name}</span>
+        </nav>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-4xl font-semibold sm:text-5xl">{yacht.name}</h1>
+            <p className="mt-2 text-muted">{yacht.location ? `Docks in ${yacht.location}, Miami` : "Miami"}</p>
+          </div>
+          {yacht.charter_price != null && (
+            <div className="flex items-center gap-4">
+              <p className="text-lg">
+                From <span className="font-display text-3xl font-semibold">{formatUsd(yacht.charter_price)}</span>
+              </p>
+              <a href="#book" className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink lg:hidden">
+                Book this boat
+              </a>
             </div>
           )}
+        </div>
 
+        <div className="mt-6 grid h-[280px] gap-2 overflow-hidden rounded-3xl sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2">
+          <div className="sm:col-span-2 sm:row-span-2">
+            <YachtImage yacht={yacht} eager />
+          </div>
+          {[1, 2, 3, 4].map((i) =>
+            yacht.photos[i] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- photo hosts vary
+              <img key={i} src={yacht.photos[i]} alt={`${yacht.name} photo ${i + 1}`} loading="lazy" className="hidden h-full w-full object-cover sm:block" />
+            ) : (
+              <SeaScene key={i} variant={artVariant(yacht.id) + i} boat={i % 2 === 0} className="hidden h-full w-full sm:block" />
+            ),
+          )}
+        </div>
+
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+          {[
+            ["Length", yacht.length_ft ? `${yacht.length_ft} ft` : "—"],
+            ["Guests", yacht.capacity ? `Up to ${yacht.capacity}` : "—"],
+            ["Dock", yacht.location ?? "Miami"],
+            ["Gratuity", yacht.gratuity_included ? "Included" : "15% added"],
+          ].map(([k, v]) => (
+            <div key={k} className="bg-surface p-4">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt>
+              <dd className="mt-1 font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_400px]">
+        <div className="min-w-0 space-y-10">
           {yacht.description && (
             <section>
-              <h2 className="text-xl font-semibold">About this boat</h2>
+              <h2 className="text-2xl font-semibold">About this boat</h2>
               <p className="mt-3 whitespace-pre-line">{yacht.description}</p>
             </section>
           )}
 
           {yacht.amenities.length > 0 && (
             <section>
-              <h2 className="text-xl font-semibold">Amenities</h2>
-              <ul className="mt-3 grid grid-cols-2 gap-1 text-sm">
+              <h2 className="text-2xl font-semibold">Amenities</h2>
+              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 {yacht.amenities.map((a) => (
-                  <li key={a}>{a}</li>
+                  <li key={a} className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-ocean" aria-hidden="true" />
+                    {a}
+                  </li>
                 ))}
               </ul>
             </section>
           )}
 
           <section>
-            <h2 className="text-xl font-semibold">Where it docks</h2>
+            <h2 className="text-2xl font-semibold">Where it docks</h2>
             {dock ? (
               <>
                 <iframe title={`Map of ${yacht.name}'s dock`} src={osmEmbed(dock.lat, dock.lng)} loading="lazy"
-                  className="mt-3 aspect-[16/10] w-full rounded-lg border border-line" />
+                  className="mt-4 aspect-[16/10] w-full rounded-2xl border border-line bg-sea-foam" />
                 {nearby.length > 0 && (
                   <ul className="mt-4 space-y-1 text-sm">
                     {nearby.map((p) => (
@@ -141,7 +177,7 @@ export default async function YachtPage({ params }: PageProps<"/yachts/[slug]">)
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold">Availability</h2>
+            <h2 className="text-2xl font-semibold">Availability</h2>
             {booked.length ? (
               <p className="mt-3 text-sm text-muted">
                 Booked: {booked.slice(0, 30).map((d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric" })).join(", ")}
@@ -152,7 +188,7 @@ export default async function YachtPage({ params }: PageProps<"/yachts/[slug]">)
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+        <aside id="book" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           {yacht.charter_price != null ? (
             <>
               <p className="mb-3 text-lg">
@@ -163,10 +199,16 @@ export default async function YachtPage({ params }: PageProps<"/yachts/[slug]">)
                 addOns={LAUNCH_ADD_ONS} unavailableDates={booked} />
             </>
           ) : (
-            <p className="rounded-xl border border-line p-5">Message us for pricing on this boat.</p>
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <p>Pricing for this boat is quoted on request.</p>
+              <Link href="/contact" className="mt-4 inline-block rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink">
+                Request a quote
+              </Link>
+            </div>
           )}
         </aside>
       </div>
+      </Container>
     </article>
   );
 }

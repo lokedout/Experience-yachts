@@ -28,6 +28,13 @@ Tracks the platform spec against what's in this repo.
   wholesale access, boat pricing + top-boat pinning, signups/roles, all
   discount codes).
 - **Hidden wholesale page** for granted brokers.
+- **Full site layout**: sticky header with mobile menu, four-column footer,
+  full landing page (hero search, top boats, how it works, fleet, experiences,
+  destinations, dock & dine, multi-day, extras, car rentals, call to action),
+  redesigned fleet (filter sidebar incl. guests), boat page (gallery, specs,
+  sticky booking), sectioned experiences guide, and a contact page that saves
+  quote requests to `inquiries`. Illustrated placeholders stand in for photos;
+  sample boats show only while Supabase isn't connected (never indexed).
 - **Installable app (PWA)**: manifest and icons, service worker (cached
   pages offline, `/offline` fallback, signed-in areas never cached), phone
   bottom tab bar, "Get the app" banner. Launch steps: `docs/LAUNCH.md`.
@@ -49,9 +56,11 @@ Tracks the platform spec against what's in this repo.
    content editors for FAQ/cars/catering/destinations.
 7. **Boat page map**: swap the OpenStreetMap embed for an interactive map with
    pins for every nearby sandbar and restaurant (Mapbox/Leaflet).
-8. Favorite button, referral code generation per boat, inquiry forms for
+8. Real photography for the hero and experience tiles (currently
+   illustrations), the real logo, and the business phone/email in the footer.
+9. Favorite button, referral code generation per boat, inquiry forms for
    multi-day and chef dining.
-9. **Data**: reconcile with the live `yachts` table (72 migrated, 76 live),
+10. **Data**: reconcile with the live `yachts` table (72 migrated, 76 live),
    write destination/restaurant copy and coordinates, seed FAQ from the
    current site.
 
