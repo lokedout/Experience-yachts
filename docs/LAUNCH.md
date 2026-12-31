@@ -69,3 +69,12 @@ checkout is allowed (Apple's in-app purchase rules don't apply).
 The current icon is a placeholder sailboat. Replace `public/icons/logo.svg`
 with the real logo (square, artwork centred) and run
 `node scripts/generate-icons.mjs`.
+
+## Fleet sync
+
+`data/fleet.csv` (name, builder, length, marina, photos) is the source of the
+fleet list. Pushing a change to it on `main` runs `.github/workflows/sync-fleet.yml`,
+which adds new boats to Supabase **unpublished** and refreshes existing ones.
+Set each new boat's price and publish it in the admin dashboard.
+One-time setup: add repo secrets `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+Owner names, phones and wholesale rates are deliberately NOT in this file (public repo).
