@@ -39,10 +39,13 @@ const boats = parseCsv(readFileSync(new URL("../data/fleet.csv", import.meta.url
   photos: r.photos ? [r.photos] : [],
 }));
 
-const seen = new Set();
+// Same builder/length/name twice (e.g. two unnamed Pardo 43s): keep both, suffix -2, -3...
+const seen = new Map();
 for (const b of boats) {
-  if (!b.slug || seen.has(b.slug)) throw new Error(`Missing or duplicate slug: ${b.slug} (${b.name})`);
-  seen.add(b.slug);
+  if (!b.slug) throw new Error(`Row has no usable name: ${JSON.stringify(b)}`);
+  const n = (seen.get(b.slug) ?? 0) + 1;
+  seen.set(b.slug, n);
+  if (n > 1) b.slug = `${b.slug}-${n}`;
 }
 
 if (dry) { console.log(`${boats.length} boats parsed OK`); process.exit(0); }
